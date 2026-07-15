@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funny colorful Balloons 🎈 (Ultimate Sound Edition)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Mitr:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka One', 'Mitr', sans-serif;
+            background-color: #0f172a;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* CSS Animations */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s infinite ease-in-out;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(236, 72, 153, 0.6); }
+            50% { text-shadow: 0 0 20px rgba(255, 255, 255, 1), 0 0 30px rgba(236, 72, 153, 0.9); }
+        }
+        .animate-glow {
+            animation: glow 1.5s infinite ease-in-out;
+        }
+
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+        
+        #webcam {
+            transform: scaleX(-1);
+            display: none;
+        }
+    </style>
+</head>
+<body class="relative flex items-center justify-center select-none">
+
+    <div id="welcome-screen" class="absolute z-50 inset-0 flex flex-col items-center justify-center bg-slate-900 bg-opacity-90 p-6 transition-all duration-500">
+        <div class="bg-white rounded-3xl p-8 max-w-lg w-full shadow-[0_16px_0_#10b981] border-4 border-emerald-400 text-center relative overflow-hidden">
+            <div class="absolute -top-4 -left-4 text-5xl transform -rotate-12">🎈</div>
+            <div class="absolute -top-4 -right-4 text-5xl transform rotate-12">🎵</div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-pink-500 animate-bounce-slow animate-glow mb-2 tracking-wider">
+                Funny colorful<br>Balloons 🎈
+            </h1>
+            <span class="inline-block bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full uppercase mb-4 tracking-widest">🔊 พร้อมระบบเสียงเพลงสุดเร้าใจ 🔊</span>
+            
+            <p class="text-gray-600 text-base mb-6 leading-relaxed">
+                ดูภาพวัตถุปริศนา <strong class="text-indigo-600">ขนาดบิ๊กเบิ้ม!</strong> ทายสีให้ถูกโดยจิ้มลูกโป่งแก้วโปร่งแสง <br>
+                <span class="text-amber-600 font-bold">เปิดลำโพง/ใส่หูฟัง แล้วชวนเพื่อน ๆ มาสนุกไปด้วยกันเลย!</span>
+            </p>
+            <button id="start-btn" class="btn-press w-full bg-gradient-to-r from-pink-500 to-amber-500 hover:from-pink-600 hover:to-amber-600 text-white font-bold text-2xl py-4 px-8 rounded-2xl shadow-[0_6px_0_#b91c1c] active:translate-y-1 transition-all duration-100">
+                START GAME 🎮
+            </button>
+            <p id="loading-status" class="text-xs text-gray-500 mt-3 font-semibold">กำลังเชื่อมต่อระบบ AI และเตรียมระบบเสียงสังเคราะห์...</p>
+        </div>
+    </div>
+
+    <div id="gameover-screen" class="absolute z-50 inset-0 flex flex-col items-center justify-center bg-black bg-opacity-85 p-6 hidden transition-all duration-500">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-[0_16px_0_#f43f5e] border-4 border-rose-400 text-center relative">
+            <h2 class="text-4xl font-extrabold text-rose-500 mb-4 animate-bounce-slow">TIME'S UP! ⏰</h2>
+            <p class="text-gray-500 text-lg mb-2">คะแนนรวมทีมของคุณคือ</p>
+            <div class="text-6xl font-black text-amber-500 animate-pulse mb-6" id="final-score">0</div>
+            <button id="restart-btn" class="btn-press w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xl py-3 px-6 rounded-2xl shadow-[0_6px_0_#047857] active:translate-y-1 transition-all duration-100">
+                PLAY AGAIN 🔄
+            </button>
+        </div>
+    </div>
+
+    <div class="absolute top-4 left-4 right-4 z-40 flex flex-col sm:flex-row justify-between items-center gap-4 pointer-events-none">
+        <div class="bg-white/90 backdrop-blur-sm px-6 py-2
